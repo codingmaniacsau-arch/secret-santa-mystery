@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Secret Santa Mystery</title>
+<style>
+:root{--red:#8f1d2c;--green:#174b38;--gold:#d9b66f;--cream:#fff9ed}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#275a43,#102d25 70%);color:var(--cream);font-family:Georgia,serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:28px 16px 48px}
+header{text-align:center;padding:18px 8px 24px}
+.kicker{letter-spacing:4px;text-transform:uppercase;color:#f2d99e;font:700 11px Arial,sans-serif}
+h1{font-size:clamp(30px,7vw,54px);margin:12px 0;color:#fff4d7}
+.subtitle{font:15px/1.6 Arial,sans-serif;color:#e8dfc9;max-width:560px;margin:0 auto}
+.panel{background:var(--cream);color:#27372e;border:3px solid var(--gold);border-radius:22px;padding:22px;box-shadow:0 14px 35px #071b1680}
+.instructions{text-align:center;font:15px/1.6 Arial,sans-serif;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.qr-card{background:white;border:1px solid #e5d8bd;border-radius:15px;padding:13px 8px;text-align:center;color:#26372d}
+.qr-card h2{font:700 13px Arial,sans-serif;letter-spacing:1px;margin:0 0 8px;color:var(--red)}
+.qr{display:flex;justify-content:center;min-height:128px;align-items:center}
+.qr canvas,.qr img{max-width:100%;height:auto!important}
+.qr-card p{font:12px Arial,sans-serif;color:#647166;margin:8px 0 0}
+.note{text-align:center;font:13px/1.5 Arial,sans-serif;color:#5c665d;margin:20px 0 0}
+button{display:block;margin:22px auto 0;background:var(--red);color:white;border:0;border-radius:30px;padding:13px 24px;font-weight:bold;font-size:14px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+.clue{text-align:center;padding:28px 12px}
+.clue .emoji{font-size:clamp(100px,28vw,180px);line-height:1.3;margin:10px 0}
+.clue .remember{font:16px/1.6 Arial,sans-serif;color:#425448}
+.clue .number{font:700 12px Arial,sans-serif;letter-spacing:3px;color:var(--red);text-transform:uppercase}
+footer{text-align:center;color:#e8dfc9;font:12px Arial,sans-serif;margin-top:24px}
+@media print{
+ body{background:white;color:#111}
+ header,footer,.instructions,.note,button{display:none!important}
+ main{max-width:none;padding:0}
+ .panel{border:0;box-shadow:none;padding:0}
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .qr-card{break-inside:avoid;border:1px solid #aaa}
+ .qr-card h2{color:#111}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">A Christmas mystery</div>
+<h1 id="pageTitle">🎄 The Secret Santa Mystery 🎄</h1>
+<p class="subtitle" id="pageSubtitle">Ten little picture clues. One secret identity. Scan each code, collect the first letter of every picture, and solve the mystery!</p>
+</header>
+<section class="panel" id="allClues">
+<p class="instructions">Scan the 10 QR codes one by one. Each opens a picture clue. Write down the first letter of what you see, then arrange the letters in number order.</p>
+<div class="grid" id="qrGrid"></div>
+<p class="note">Tip: Open each QR code with your phone camera. Keep the clues in order from 1 to 10.</p>
+<button onclick="window.print()">Print the 10 clue QR codes</button>
+</section>
+<section class="panel clue" id="singleClue" hidden>
+<div class="number" id="clueNumber"></div>
+<div class="emoji" id="clueEmoji"></div>
+<p class="remember">What is this picture?<br><strong>Keep the first letter of its name!</strong></p>
+<p class="note">Collect all 10 letters to discover your Secret Santa.</p>
+</section>
+<footer>Made with a little Christmas mischief ✨</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const clues = [
+  {emoji:"🥭",label:"Clue 1"},
+  {emoji:"☂️",label:"Clue 2"},
+  {emoji:"🐅",label:"Clue 3"},
+  {emoji:"🐎",label:"Clue 4"},
+  {emoji:"🦄",label:"Clue 5"},
+  {emoji:"🦚",label:"Clue 6"},
+  {emoji:"🍎",label:"Clue 7"},
+  {emoji:"🪺",label:"Clue 8"},
+  {emoji:"🐕",label:"Clue 9"},
+  {emoji:"🍦",label:"Clue 10"}
+];
+const params = new URLSearchParams(location.search);
+const clueParam = Number(params.get("clue"));
+if (clueParam >= 1 && clueParam <= 10) {
+  document.getElementById("allClues").hidden = true;
+  document.getElementById("singleClue").hidden = false;
+  document.getElementById("pageTitle").textContent = "A Secret Picture Clue";
+  document.getElementById("pageSubtitle").textContent = "Look closely. What does this picture begin with?";
+  document.getElementById("clueNumber").textContent = "Mystery clue " + clueParam;
+  document.getElementById("clueEmoji").textContent = clues[clueParam-1].emoji;
+} else {
+  const base = location.origin + location.pathname;
+  const grid = document.getElementById("qrGrid");
+  clues.forEach((clue,i) => {
+    const card = document.createElement("div");
+    card.className = "qr-card";
+    const title = document.createElement("h2");
+    title.textContent = clue.label;
+    const qr = document.createElement("div");
+    qr.className = "qr";
+    card.append(title,qr);
+    grid.appendChild(card);
+    new QRCode(qr,{text:base+"?clue="+(i+1),width:118,height:118,colorDark:"#172b22",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  });
+}
+</script>
+</body>
+</html>
